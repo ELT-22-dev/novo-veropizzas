@@ -1,0 +1,39 @@
+FOTOS DO CARDÁPIO
+=================
+Todas as fotos do site ficam nesta pasta (images/).
+Para trocar a foto de um item: salve o arquivo aqui, ajuste o nome em FOTO_ARQ
+(_ferramentas/gerar_cardapio.py) e rode:
+    python _ferramentas/gerar_cardapio.py
+Pizzas salgadas, pizzas doces e esfihas não têm foto (lista simples).
+Fotos da página fora do cardápio: hero.webp (topo), og-vero.jpg (prévia no WhatsApp/redes),
+pizza, esfijas, pastel, lanches, batata frita e bebidas (cards de categorias).
+
+Item do cardápio -> arquivo usado
+promo: Promoção 1                             10 esfijas 5 carne e 5 queijo.webp
+promo: Promoção 2                             10 esfijas 5 carne e 5 calabresa.webp
+promo: Promoção 3                             15 esfijas 5 Carne + 5 Queijo + 5 Calabresa.webp
+promo: Promoção 4                             21 esfijas, 7 Carne + 7 Queijo + 7 Calabresa.webp
+beirute: Bauru                                beirute bauru.webp
+beirute: Calabresa                            beirute calabresa.webp
+beirute: Frango                               beirute frango.webp
+beirute: Lombo                                beirute lombo.webp
+calzone: Mussarela                            calzones musarela.webp
+calzone: Calabresa com Bacon e Mussarela      calzones de  Calabresa com Bacon e Mussarela.webp
+calzone: Quatro Queijos                       calzones cuatro queijos.webp
+calzone: Atum e Cebola                        calzones de  atum e cebola.webp
+calzone: Atum com Mussarela                   calzones atum com musarela.webp
+calzone: Calzone à sua Escolha                calzones a sua escolha.webp
+pastel: Carne                                 pastel de carne.webp
+pastel: Queijo                                pastel de queijo.webp
+pastel: Catufrango                            pastel de catu frango.webp
+lanche: X Bauru                               x bauru.webp
+lanche: X Salada                              x salada.webp
+lanche: X Bacon                               x bacon.webp
+lanche: X Egg                                 x EGG.webp
+lanche: X Maionese                            x maionese.webp
+batata: Tradicional Vero                      batata 1.webp
+batata: Suprema Vero                          batata 2.webp
+batata: Explosão de Fritas Vero               batata 3.webp
+bebida: Cerveja                               bebida-cerveja.webp
+bebida: Refrigerante 2 litros                 bebida-refrigerante-2-litros.webp
+bebida: Refrigerante lata                     bebida-refrigerante-lata.webp

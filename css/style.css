@@ -96,7 +96,20 @@ svg{width:1em;height:1em;flex:none}
 /* menu */
 .menu{padding:30px 0 22px}
 .menu .eyebrow{font-size:13px;letter-spacing:2.5px}
-.cards{display:grid;grid-template-columns:repeat(6,1fr);gap:16px;margin-top:26px}
+/* carrossel das categorias: sem JS continua rolando na horizontal */
+.carousel{margin-top:26px}
+.cards{--per:4;--gap:16px;position:relative;display:flex;gap:var(--gap);overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:2px;scroll-behavior:smooth;overscroll-behavior-x:contain;scrollbar-width:none;padding:10px 2px 8px;margin:-10px -2px 0}
+.cards::-webkit-scrollbar{display:none}
+.cards>.card{flex:0 0 calc((100% - (var(--per) - 1) * var(--gap)) / var(--per));scroll-snap-align:start}
+.carousel__nav{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:20px}
+.carousel__btn{width:44px;height:44px;border-radius:50%;border:1px solid var(--gold);background:transparent;color:var(--gold-soft);display:grid;place-items:center;cursor:pointer;transition:background .2s,color .2s}
+.carousel__btn svg{width:20px;height:20px}
+.carousel__btn:hover{background:var(--gold);color:#1a0f08}
+.carousel__btn:focus-visible,.carousel__dot:focus-visible{outline:2px solid var(--gold-soft);outline-offset:3px}
+.carousel__dots{display:flex;align-items:center;gap:2px}
+.carousel__dot{height:24px;min-width:22px;padding:0 6px;border:0;background:none;cursor:pointer;display:grid;place-items:center;border-radius:99px}
+.carousel__dot::before{content:"";display:block;width:10px;height:10px;border-radius:99px;background:var(--border-gold);transition:width .3s,background .3s}
+.carousel__dot[aria-current="true"]::before{width:28px;background:var(--gold-soft)}
 .card__body p{font-size:13px}
 .card{position:relative;background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;transition:transform .3s,border-color .3s}
 .card:hover{transform:translateY(-6px);border-color:var(--border-gold)}
@@ -176,6 +189,20 @@ svg{width:1em;height:1em;flex:none}
 /* cardápio completo */
 .fullmenu{margin-top:54px;scroll-margin-top:110px}
 .fullmenu__title{font:900 clamp(22px,2.4vw,30px)/1.2 var(--f-head);text-align:center;margin-bottom:22px;text-transform:uppercase;letter-spacing:.5px}
+/* com JS o cardápio completo fica escondido e abre em tela cheia (sem JS aparece na página) */
+.js-fullmenu .fullmenu{display:none}
+.js-fullmenu .fullmenu.is-open{display:block;position:fixed;inset:0;z-index:100;margin:0;overflow-y:auto;overscroll-behavior:contain;background:var(--bg);padding:0 max(20px,calc((100% - 1320px) / 2)) 48px;animation:fm-in .25s ease}
+@keyframes fm-in{from{opacity:0;transform:translateY(14px)}}
+html.menu-open,html.menu-open body{overflow:hidden}
+.fullmenu__bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--border);padding:16px 0 14px;margin-bottom:4px}
+.fullmenu__row{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:14px}
+.fullmenu__bar .fullmenu__title{margin:0;text-align:left}
+.fullmenu__close{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--gold);background:transparent;color:var(--gold-soft);display:grid;place-items:center;cursor:pointer;transition:background .2s,color .2s}
+.fullmenu__close svg{width:20px;height:20px}
+.fullmenu__close:hover{background:var(--gold);color:#1a0f08}
+.fullmenu__close:focus-visible{outline:2px solid var(--gold-soft);outline-offset:3px}
+.fullmenu__bar .tabs{justify-content:flex-start}
+.js-fullmenu .fullmenu .menu-list{scroll-margin-top:150px}
 .tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
 .tab{background:transparent;color:#fff;border:1px solid var(--border-gold);border-radius:99px;padding:11px 22px;font:700 14px/1 var(--f-body);letter-spacing:.4px;cursor:pointer;transition:background .2s,color .2s}
 .tab:hover{background:rgba(217,164,65,.15)}
@@ -239,6 +266,20 @@ svg{width:1em;height:1em;flex:none}
 .bcard__acomp{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-bottom:20px;flex:1;align-content:flex-start}
 .bcard__acomp li{font-size:12.5px;color:var(--muted);border:1px solid var(--border);border-radius:99px;padding:4px 10px}
 .bcard .btn{width:100%}
+/* itens com foto grande (beirutes, calzones, pastéis, lanches, bebidas) */
+.pcards{--per:4;--gap:16px;display:flex;flex-wrap:wrap;justify-content:center;gap:var(--gap)}
+.pcard{flex:0 0 calc((100% - (var(--per) - 1) * var(--gap)) / var(--per));min-width:0;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--border);border-radius:10px;transition:transform .3s,border-color .3s}
+.pcard:hover{transform:translateY(-4px);border-color:var(--border-gold)}
+.pcard__body{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:16px 16px 18px;flex:1}
+.pcard h4{font:900 19px/1.2 var(--f-head);text-transform:uppercase;letter-spacing:.3px}
+.pcard p{color:var(--dim);font-size:13px;line-height:1.45}
+.pcard__buy{display:flex;gap:8px;width:100%;margin-top:auto;padding-top:10px}
+.pcard .buy{flex:1;flex-direction:row;justify-content:center;gap:8px;padding:11px 12px}
+.pcard .buy b{font-size:17px}
+/* beirutes, pastéis e bebidas: mesmo tamanho dos cards de batata frita */
+.pcards.pcards--lg{--per:3;--gap:20px}
+.pcards--lg .pcard h4{font-size:22px}
+.pcards--lg .pcard p{font-size:14px}
 
 .menu-foot{text-align:center;color:var(--dim);font-size:13px;line-height:1.6;margin-top:24px}
 .menu-foot b{color:var(--gold-soft)}
@@ -258,7 +299,7 @@ svg{width:1em;height:1em;flex:none}
 /* reveal */
 .reveal{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease}
 .reveal.is-in{opacity:1;transform:none}
-@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}html,.cards{scroll-behavior:auto}.js-fullmenu .fullmenu.is-open{animation:none}}
 
 /* ---------- telas grandes / full ---------- */
 @media (min-width:1700px){
@@ -282,13 +323,18 @@ svg{width:1em;height:1em;flex:none}
 
 /* ---------- responsive ---------- */
 @media (max-width:1399px){
-  .cards{grid-template-columns:repeat(3,1fr)}
+  .cards{--per:3}
+}
+@media (max-width:960px){
+  .cards{--per:2}
 }
 @media (max-width:1180px){
   .menu-list{grid-template-columns:1fr}
   .menu-list.is-collapsed>li:nth-child(n+7){display:none}
   .promos{grid-template-columns:repeat(2,1fr)}
   .bcards{grid-template-columns:repeat(2,1fr)}
+  .pcards{--per:3}
+  .pcards.pcards--lg{--per:2}
   .location__grid{grid-template-columns:1fr}
   .location__map,.location__map iframe{min-height:320px}
   .container{padding:0 32px}
@@ -336,6 +382,18 @@ svg{width:1em;height:1em;flex:none}
   .buy b{font-size:14px}
   .promos{grid-template-columns:1fr}
   .bcards{grid-template-columns:1fr}
+  .pcards{--per:2;--gap:10px}
+  .pcard__body{padding:12px 10px 12px;gap:4px}
+  .pcard h4{font-size:15px}
+  .pcard p{font-size:12px}
+  .pcard .buy{flex-direction:column;gap:2px;padding:8px 6px}
+  .pcard .buy b{font-size:15px}
+  .pcards.pcards--lg{--per:1;--gap:20px}
+  .pcards--lg .pcard__body{padding:16px 16px 18px;gap:6px}
+  .pcards--lg .pcard h4{font-size:20px}
+  .pcards--lg .pcard p{font-size:13px}
+  .pcards--lg .pcard .buy{flex-direction:row;gap:8px;padding:12px}
+  .pcards--lg .pcard .buy b{font-size:17px}
   .mphoto{width:56px;height:56px}
   .menu-more .btn{width:100%;padding:16px 20px;font-size:15px}
   .location__info{padding:22px}
@@ -365,7 +423,7 @@ svg{width:1em;height:1em;flex:none}
   .hero .lead{max-width:none}
   .hero__ctas .btn{width:100%}
   .features{gap:20px 28px}
-  .cards{grid-template-columns:1fr}
+  .cards{--per:1.2;--gap:12px}
   .section-title{gap:12px}
   .section-title i{width:24px}
   .combo{grid-template-columns:1fr;padding:24px 20px;text-align:center}

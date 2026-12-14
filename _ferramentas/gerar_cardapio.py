@@ -3,18 +3,19 @@
 Uso (na pasta do projeto):  python _ferramentas/gerar_cardapio.py
 
 - Para mudar sabor ou preço: edite as listas abaixo e rode o comando.
-- Fotos: salve em assets/cardapio/<nome>.webp (lista em assets/cardapio/LEIA-ME.txt)
-  e rode o comando. Sem foto do sabor, usa a da categoria (cat-*.webp); sem nenhuma,
-  aparece o espaço reservado. Pizzas salgadas, pizzas doces e esfihas são só lista, sem foto.
+- Fotos: ficam todas em images/. Cada item aponta para o seu arquivo em FOTO_ARQ
+  (abaixo); para trocar uma foto, salve em images/ e ajuste o nome ali. Sem foto do item,
+  usa a da categoria (FOTO_CAT); sem nenhuma, aparece o espaço reservado.
+  Pizzas salgadas, pizzas doces e esfihas são só lista, sem foto.
 
 Dados copiados de veropizzas.com.br (cardapio-pizzas-e-esfihas.html e batata.html).
 """
-import html, os, re, unicodedata
+import html, os, re
 from urllib.parse import quote
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WA = '5511913339448'
-FOTOS = 'assets/cardapio'
+FOTOS = 'images'
 
 # ---------------------------------------------------------------- dados
 # nome, descrição, grande, broto
@@ -114,25 +115,58 @@ BATATAS = [
 TAM = {'P': 'Pequena', 'M': 'Média', 'G': 'Grande'}
 BEBIDAS = [('Cerveja', 'gelada'), ('Refrigerante 2 litros', ''), ('Refrigerante lata', '')]
 
+# arquivo de foto de cada item (pasta images/), chave 'prefixo:nome'
+FOTO_ARQ = {
+ 'promo:Promoção 1': '10 esfijas 5 carne e 5 queijo.webp',
+ 'promo:Promoção 2': '10 esfijas 5 carne e 5 calabresa.webp',
+ 'promo:Promoção 3': '15 esfijas 5 Carne + 5 Queijo + 5 Calabresa.webp',
+ 'promo:Promoção 4': '21 esfijas, 7 Carne + 7 Queijo + 7 Calabresa.webp',
+ 'beirute:Bauru': 'beirute bauru.webp',
+ 'beirute:Calabresa': 'beirute calabresa.webp',
+ 'beirute:Frango': 'beirute frango.webp',
+ 'beirute:Lombo': 'beirute lombo.webp',
+ 'calzone:Mussarela': 'calzones musarela.webp',
+ 'calzone:Calabresa com Bacon e Mussarela': 'calzones de  Calabresa com Bacon e Mussarela.webp',
+ 'calzone:Quatro Queijos': 'calzones cuatro queijos.webp',
+ 'calzone:Atum e Cebola': 'calzones de  atum e cebola.webp',
+ 'calzone:Atum com Mussarela': 'calzones atum com musarela.webp',
+ 'calzone:Calzone à sua Escolha': 'calzones a sua escolha.webp',
+ 'pastel:Carne': 'pastel de carne.webp',
+ 'pastel:Queijo': 'pastel de queijo.webp',
+ 'pastel:Catufrango': 'pastel de catu frango.webp',
+ 'lanche:X Bauru': 'x bauru.webp',
+ 'lanche:X Salada': 'x salada.webp',
+ 'lanche:X Bacon': 'x bacon.webp',
+ 'lanche:X Egg': 'x EGG.webp',
+ 'lanche:X Maionese': 'x maionese.webp',
+ 'batata:Tradicional Vero': 'batata 1.webp',
+ 'batata:Suprema Vero': 'batata 2.webp',
+ 'batata:Explosão de Fritas Vero': 'batata 3.webp',
+ 'bebida:Cerveja': 'bebida-cerveja.webp',
+ 'bebida:Refrigerante 2 litros': 'bebida-refrigerante-2-litros.webp',
+ 'bebida:Refrigerante lata': 'bebida-refrigerante-lata.webp',
+}
+# foto da categoria, usada quando o item não tem foto própria
+FOTO_CAT = {'esfiha': 'esfijas.webp', 'pastel': 'pastel.webp', 'lanche': 'cat-lanche.webp'}
+
 # ---------------------------------------------------------------- helpers
 e = html.escape
 FOTO_LIST = []
-
-def slug(s):
-    s = unicodedata.normalize('NFKD', s).encode('ascii', 'ignore').decode()
-    return re.sub(r'[^a-z0-9]+', '-', s.lower()).strip('-')
 
 def foto(prefix, name, cls='mphoto', fb=None):
     """Espaço de foto. Usa a foto do item; se não existir, a foto da categoria (fb);
     se nenhuma existir, mostra o espaço reservado. A checagem é feita aqui, na geração,
     para o site não pedir arquivos que não existem."""
-    f = f'{FOTOS}/{prefix}-{slug(name)}.webp'
-    cat = f'{FOTOS}/cat-{fb}.webp' if fb else None
+    arq = FOTO_ARQ.get(f'{prefix}:{name}')
+    f = f'{FOTOS}/{arq}' if arq else None
+    cat = f'{FOTOS}/{FOTO_CAT[fb]}' if fb in FOTO_CAT else None
     usa = next((x for x in (f, cat) if x and os.path.exists(os.path.join(ROOT, x))), None)
-    FOTO_LIST.append((f, 'foto própria' if usa == f else ('usando foto da categoria' if usa else 'SEM FOTO')))
+    FOTO_LIST.append((f'{prefix}: {name}', os.path.basename(usa) if usa else 'SEM FOTO',
+                      '' if usa == f else (' (foto da categoria)' if usa else '')))
     if not usa:
         return f'<div class="{cls}" aria-hidden="true"></div>'
-    return f'<div class="{cls} has-photo" style="background-image:url(\'{usa}\')" aria-hidden="true"></div>'
+    # nomes com espaço, vírgula e "+" precisam ir codificados na URL
+    return f'<div class="{cls} has-photo" style="background-image:url(\'{quote(usa)}\')" aria-hidden="true"></div>'
 
 def wa(msg):
     return f'https://wa.me/{WA}?text=' + quote(msg, safe='')
@@ -156,6 +190,16 @@ def item(prefix, name, desc, buys, fb=None, photo=True):
 
 def ul(items):
     return '<ul class="menu-list">' + ''.join(items) + '</ul>'
+
+def card(prefix, name, desc, buys, fb=None):
+    """Item com foto grande (mesmo formato das promoções e batatas)."""
+    d = f'<p>{e(desc)}</p>' if desc else ''
+    return (f'<li class="pcard">{foto(prefix, name, "bphoto", fb=fb)}<div class="pcard__body">'
+            f'<h4>{e(name)}</h4>{d}<div class="pcard__buy">{buys}</div></div></li>')
+
+def cards(items, cls=''):
+    """cls 'pcards--lg' = mesmo tamanho dos cards de batata frita (3 por linha)."""
+    return f'<ul class="pcards {cls}">'.replace(' ">', '">') + ''.join(items) + '</ul>'
 
 panels = []
 def panel(key, label, inner, note=''):
@@ -184,14 +228,14 @@ panel('promocoes-esfiha', 'Promoções',
     for t, q, c, p in PROMOS) + '</ul>',
   'Promoções de esfihas válidas de terça a domingo')
 panel('beirutes', 'Beirutes',
-  ul(item('beirute', n, d, buy('', p, f'Olá! Quero pedir um beirute de {n} - {brl(p)}.'), fb='beirute') for n, d, p in BEIRUTES))
+  cards((card('beirute', n, d, buy('', p, f'Olá! Quero pedir um beirute de {n} - {brl(p)}.'), fb='beirute') for n, d, p in BEIRUTES), 'pcards--lg'))
 panel('calzones', 'Calzones',
-  ul(item('calzone', n, '', buy('', p, f'Olá! Quero pedir um calzone {n} - {brl(p)}.'), fb='calzone') for n, p in CALZONES))
+  cards(card('calzone', n, '', buy('', p, f'Olá! Quero pedir um calzone {n} - {brl(p)}.'), fb='calzone') for n, p in CALZONES))
 panel('pasteis', 'Pastéis',
-  ul(item('pastel', n, '', buy('', p, f'Olá! Quero pedir um pastel de {n} - {brl(p)}.'), photo=False) for n, p in PASTEIS),
+  cards((card('pastel', n, '', buy('', p, f'Olá! Quero pedir um pastel de {n} - {brl(p)}.'), fb='pastel') for n, p in PASTEIS), 'pcards--lg'),
   '<b>Novidade!</b> Que tal um pastel frito na hora? Para começar: carne, queijo e catufrango')
 panel('lanches', 'Lanches',
-  ul(item('lanche', n, d, buy('', p, f'Olá! Quero pedir um {n} - {brl(p)}.'), fb='lanche') for n, d, p in LANCHES))
+  cards(card('lanche', n, d, buy('', p, f'Olá! Quero pedir um {n} - {brl(p)}.'), fb='lanche') for n, d, p in LANCHES))
 
 bat = []
 for tam, nome, preco, acomp, tag in BATATAS:
@@ -208,7 +252,7 @@ panel('batatas', 'Batata Frita',
   '<b>Novidade!</b> Porções de batata frita para consumo na unidade ou delivery, no conforto da sua casa')
 
 panel('bebidas', 'Bebidas',
-  ul(item('bebida', n, d, ask(f'Olá! Quais opções de {n.lower()} vocês têm hoje?')) for n, d in BEBIDAS),
+  cards((card('bebida', n, d, ask(f'Olá! Quais opções de {n.lower()} vocês têm hoje?')) for n, d in BEBIDAS), 'pcards--lg'),
   'Consulte a disponibilidade de bebidas pelo WhatsApp ou no local')
 
 tabs = ''.join(
@@ -233,10 +277,14 @@ open(p, 'w', encoding='utf-8').write(h)
 os.makedirs(os.path.join(ROOT, FOTOS), exist_ok=True)
 with open(os.path.join(ROOT, FOTOS, 'LEIA-ME.txt'), 'w', encoding='utf-8') as f:
     f.write('FOTOS DO CARDÁPIO\n=================\n'
-            'Salve a foto nesta pasta com exatamente o nome abaixo (.webp) e rode:\n'
+            'Todas as fotos do site ficam nesta pasta (images/).\n'
+            'Para trocar a foto de um item: salve o arquivo aqui, ajuste o nome em FOTO_ARQ\n'
+            '(_ferramentas/gerar_cardapio.py) e rode:\n'
             '    python _ferramentas/gerar_cardapio.py\n'
-            'Fotos "cat-*.webp" valem para a categoria inteira (usadas quando o sabor não tem foto própria).\n'
-            'Pizzas salgadas, pizzas doces e esfihas não têm foto (lista simples).\n\n')
-    f.write('\n'.join(f'{os.path.basename(x):45} {st}' for x, st in FOTO_LIST) + '\n')
+            'Pizzas salgadas, pizzas doces e esfihas não têm foto (lista simples).\n'
+            'Fotos da página fora do cardápio: hero.webp (topo), og-vero.jpg (prévia no WhatsApp/redes),\n'
+            'pizza, esfijas, pastel, lanches, batata frita e bebidas (cards de categorias).\n\n'
+            'Item do cardápio -> arquivo usado\n')
+    f.write('\n'.join(f'{x:45} {arq}{obs}' for x, arq, obs in FOTO_LIST) + '\n')
 
-print(f'ok: {h.count(chr(34) + "mitem" + chr(34))} itens de lista, {len(BATATAS)} batatas, {len(FOTO_LIST)} espaços de foto')
+print(f'ok: {h.count(chr(34) + "mitem" + chr(34))} itens de lista, {h.count(chr(34) + "pcard" + chr(34))} cards com foto, {len(BATATAS)} batatas, {len(FOTO_LIST)} espaços de foto')
